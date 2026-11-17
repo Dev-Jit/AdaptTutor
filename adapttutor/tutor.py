@@ -20,7 +20,7 @@ except ImportError:
         sys.path.insert(0, str(_repo_root))
     from adapttutor.config import GROQ_API_KEY
 
-_GROQ_MODEL = "llama-3.3-70b-versatile"
+_GROQ_MODEL = "openai/gpt-oss-120b"
 _GROQ_429_ATTEMPTS = max(1, min(6, int(os.environ.get("GROQ_429_ATTEMPTS", "2"))))
 _ASK_AI_SYSTEM_PROMPT = (
     "You are Ask AI, a general purpose assistant. Answer any question the user asks\n"
