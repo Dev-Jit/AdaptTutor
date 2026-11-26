@@ -3,4 +3,5 @@ groq
 pymupdf
 pyperclip
 pynput
+python-dotenv
 

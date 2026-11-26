@@ -12,16 +12,16 @@ import tkinter as tk
 from groq import Groq, RateLimitError
 
 try:
-    from .config import GROQ_API_KEY
+    from .config import GROQ_429_ATTEMPTS, GROQ_API_KEY, GROQ_MODEL
 except ImportError:
     # Running `python tutor.py` (not as part of the package) — add repo root so `adapttutor` resolves.
     _repo_root = Path(__file__).resolve().parent.parent
     if str(_repo_root) not in sys.path:
         sys.path.insert(0, str(_repo_root))
-    from adapttutor.config import GROQ_API_KEY
+    from adapttutor.config import GROQ_429_ATTEMPTS, GROQ_API_KEY, GROQ_MODEL
 
-_GROQ_MODEL = "openai/gpt-oss-120b"
-_GROQ_429_ATTEMPTS = max(1, min(6, int(os.environ.get("GROQ_429_ATTEMPTS", "2"))))
+_GROQ_MODEL = GROQ_MODEL
+_GROQ_429_ATTEMPTS = GROQ_429_ATTEMPTS
 _ASK_AI_SYSTEM_PROMPT = (
     "You are Ask AI, a general purpose assistant. Answer any question the user asks\n"
     "clearly and concisely. Keep responses under 150 words unless asked for more.\n"
@@ -60,7 +60,7 @@ def _rate_limit_user_message() -> str:
 
 def _call_groq_sync(prompt: str, system: str, max_tokens: int) -> str:
     if not (GROQ_API_KEY or "").strip():
-        raise RuntimeError("GROQ_API_KEY is not set (see config.py or environment GROQ_API_KEY).")
+        raise RuntimeError("GROQ_API_KEY is not set. Add it to .env or the environment.")
     client = Groq(api_key=GROQ_API_KEY)
     sys_text = (system or "").strip() or "You are a helpful study assistant."
     messages = [
@@ -113,7 +113,7 @@ def ask(
     ui_root: Optional[tk.Misc] = None,
 ) -> None:
     """
-    Call Groq (Llama 3.3 70B) in a background thread so the Tk UI never blocks.
+    Call Groq in a background thread so the Tk UI never blocks.
 
     The HTTP call runs on a worker thread; ``on_complete`` / ``on_error`` are always
     scheduled back onto the Tk main thread via ``ui_root.after(0, ...)`` when
