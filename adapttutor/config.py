@@ -1,7 +1,15 @@
 import os
+from pathlib import Path
 
-# Groq API (used by tutor.py). Prefer environment variable GROQ_API_KEY.
+from dotenv import load_dotenv
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(_REPO_ROOT / ".env")
+
+# Groq settings (used by tutor.py). Values come from .env or the environment.
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b").strip() or "openai/gpt-oss-120b"
+GROQ_429_ATTEMPTS = max(1, min(6, int(os.environ.get("GROQ_429_ATTEMPTS", "2"))))
 
 STUDY_KEYWORDS = [
     ".pdf",
@@ -91,4 +99,3 @@ FEATURES = [
     ("Smart Summary", "#FFA726", "🧠"),
     ("Flashcard Generator", "#42A5F5", "🗂️"),
 ]
-
